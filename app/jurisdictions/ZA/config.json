@@ -1,0 +1,102 @@
+{
+  "code": "ZA",
+  "name": "South Africa",
+  "tax_year": "2025/2026",
+  "currency_code": "ZAR",
+  "currency_symbol": "R",
+  "locale": "en_ZA",
+  "income_tax": {
+    "filing_threshold": 95750,
+    "brackets": [
+      { "min": 0,       "max": 237100,  "rate": 0.18, "base_tax": 0,      "label": "R0 - R237,100" },
+      { "min": 237100,  "max": 370500,  "rate": 0.26, "base_tax": 42678,  "label": "R237,101 - R370,500" },
+      { "min": 370500,  "max": 512800,  "rate": 0.31, "base_tax": 77362,  "label": "R370,501 - R512,800" },
+      { "min": 512800,  "max": 673000,  "rate": 0.36, "base_tax": 121475, "label": "R512,801 - R673,000" },
+      { "min": 673000,  "max": 857900,  "rate": 0.39, "base_tax": 179147, "label": "R673,001 - R857,900" },
+      { "min": 857900,  "max": 1817000, "rate": 0.41, "base_tax": 251258, "label": "R857,901 - R1,817,000" },
+      { "min": 1817000, "max": null,    "rate": 0.45, "base_tax": 644258, "label": "R1,817,001+" }
+    ],
+    "rebates": [
+      { "name": "primary",   "amount": 17235, "age_threshold": null },
+      { "name": "secondary", "amount": 9444,  "age_threshold": 65 },
+      { "name": "tertiary",  "amount": 3145,  "age_threshold": 75 }
+    ]
+  },
+  "consumption_tax": {
+    "name": "VAT",
+    "rate": 0.15,
+    "registration_threshold": 1000000,
+    "invoice_required_above": 500,
+    "is_inclusive_by_default": false
+  },
+  "deductibility_rules": [
+    {
+      "code": "CAPITAL_ASSET_THRESHOLD",
+      "description": "Physical assets costing more than R7,000 must be depreciated under Section 11(e) Wear & Tear. They cannot be immediately expensed.",
+      "threshold": 7000,
+      "section_reference": "Section 11(e)"
+    },
+    {
+      "code": "ENTERTAINMENT_NON_DEDUCTIBLE",
+      "description": "Client entertainment (meals, functions, events) is generally not deductible for sole proprietors or companies under Section 23.",
+      "threshold": null,
+      "section_reference": "Section 23"
+    },
+    {
+      "code": "HOME_OFFICE_EXCLUSIVE_USE",
+      "description": "Home office expenses (rent, rates, electricity) are only deductible for a room used exclusively and regularly for business.",
+      "threshold": null,
+      "section_reference": "Section 23(b)"
+    },
+    {
+      "code": "MIXED_USE_APPORTIONMENT",
+      "description": "Cellphones, internet, and private vehicles used for both business and personal purposes require a documented business/personal split.",
+      "threshold": null,
+      "section_reference": "Section 11(a)"
+    },
+    {
+      "code": "PENALTIES_NON_DEDUCTIBLE",
+      "description": "Fines, penalties, and bribes are never tax deductible under any circumstances.",
+      "threshold": null,
+      "section_reference": "Section 23(o)"
+    }
+  ],
+  "risk_rules": [
+    {
+      "flag": "MIXED_USE_WARNING",
+      "description": "Item has both personal and business use. SARS requires you to split and only claim the business portion.",
+      "severity": "MEDIUM",
+      "trigger_condition": "classification.requires_apportionment is true (phone, internet, private vehicle)"
+    },
+    {
+      "flag": "CAPITAL_ASSET_ERROR",
+      "description": "Physical asset over R7,000 must be depreciated over its useful life (Section 11(e)), not expensed in full this year.",
+      "severity": "HIGH",
+      "trigger_condition": "amount > 7000 AND category is Office Supplies/General Expenses AND description implies a physical asset (laptop, camera, desk)"
+    },
+    {
+      "flag": "NON_DEDUCTIBLE_ITEM",
+      "description": "This expense (entertainment or penalty) is not deductible under SARS rules.",
+      "severity": "HIGH",
+      "trigger_condition": "category is Entertainment or Fines/Penalties"
+    },
+    {
+      "flag": "HOME_OFFICE_RISK",
+      "description": "Home office deduction is a high-audit area. Only a dedicated, exclusively used room qualifies.",
+      "severity": "MEDIUM",
+      "trigger_condition": "category is Home Office Expenses AND user has no dedicated office space"
+    },
+    {
+      "flag": "VAT_INVOICE_MISSING",
+      "description": "Input VAT cannot be claimed without a valid tax invoice for amounts over R500.",
+      "severity": "MEDIUM",
+      "trigger_condition": "user.vat_registered is true AND amount > 500 AND payment_method is cash"
+    },
+    {
+      "flag": "UNCERTAIN_DATA_QUALITY",
+      "description": "Transaction date or amount is inferred/estimated. Tax records must be accurate.",
+      "severity": "LOW",
+      "trigger_condition": "metadata.date_is_inferred is true OR metadata.amount_is_estimated is true"
+    }
+  ]
+}
